@@ -52,7 +52,7 @@ const PREVIEW_ITEMS: PreviewItem[] = [
     rot: "-2deg",
     fromX: "-56px",
   },
-  // 브랜드색(초록) 얼굴인 '나'의 쿠폰을 가운데에 둬서 위쪽 얼굴 줄도 초록이 가운데
+  // 브랜드색(초록) 얼굴인 '나'의 쿠폰을 가운데에 둠
   {
     illustration: IcedAmericano,
     tileClassName: "bg-[#efe2d4] dark:bg-[#3a2f26]",
@@ -80,10 +80,9 @@ const PREVIEW_ITEMS: PreviewItem[] = [
   },
 ];
 
-/** 순서대로 등장: 그룹원 얼굴 → 각자 넣은 쿠폰 → 쿠폰에 붙은 얼굴 */
-const AVATAR_DELAY_MS = 0;
-const CARD_DELAY_MS = 300;
-const BADGE_DELAY_MS = 750;
+/** 순서대로 등장: 각자 넣은 쿠폰 → 쿠폰에 붙은 얼굴 */
+const CARD_DELAY_MS = 0;
+const BADGE_DELAY_MS = 450;
 const STAGGER_MS = 120;
 
 /** 움직임 줄이기 설정이면 애니메이션 없이 최종 모습만 */
@@ -125,25 +124,12 @@ function MemberFace({ member, className, style }: MemberFaceProps) {
 
 /**
  * 가족·친구가 각자 받은 쿠폰을 한 쿠폰함에 모으는 장면 (실제 데이터 아님)
- * - 그룹원 얼굴이 먼저 나오고, 쿠폰이 양옆에서 날아와 쌓인 뒤, 누가 넣었는지 얼굴이 붙음
+ * - 쿠폰이 양옆에서 날아와 쌓인 뒤, 누가 넣었는지 얼굴이 붙음
  * - 움직임 줄이기 설정이면 처음부터 다 쌓인 모습
  */
 function CouponPreview() {
   return (
-    <div aria-hidden className="flex w-full flex-col items-center gap-3">
-      <div className="flex gap-1.5">
-        {PREVIEW_ITEMS.map(({ member }, index) => (
-          <MemberFace
-            key={member}
-            member={member}
-            className={cn("animate-pop-in size-9", ANIMATION)}
-            style={{
-              animationDelay: `${AVATAR_DELAY_MS + index * STAGGER_MS}ms`,
-            }}
-          />
-        ))}
-      </div>
-
+    <div aria-hidden className="w-full">
       <ul className="flex w-full flex-col gap-2.5">
         {PREVIEW_ITEMS.map((item, index) => {
           const { illustration: Illustration } = item;
