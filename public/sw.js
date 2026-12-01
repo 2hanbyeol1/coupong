@@ -16,7 +16,7 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
-      icon: "/logo/192.png",
+      icon: "/logo/icon-192.png",
       vibrate: [100, 50, 100],
       // 알림을 눌렀을 때 열 주소 (예: 쿠폰 상세)
       data: { url: data.url ?? "/" },
