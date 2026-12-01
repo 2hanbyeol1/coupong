@@ -12,6 +12,7 @@ export { ImageInput } from "./ImageInput";
 export { KeepSpace } from "./KeepSpace";
 export { Logo } from "./Logo";
 export { MoreMenu } from "./MoreMenu";
+export { SmileFace } from "./SmileFace";
 export { SuggestionChips } from "./SuggestionChips";
 export { TextInput } from "./TextInput";
 export { Toast, ToastBottomAnchor } from "./Toast";

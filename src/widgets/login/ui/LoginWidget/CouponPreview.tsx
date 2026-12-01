@@ -1,7 +1,7 @@
 import { CSSProperties } from "react";
 
 import { cn } from "@/shared/lib/util/cn";
-import { Chip } from "@/shared/ui";
+import { Chip, SmileFace } from "@/shared/ui";
 
 import {
   IceCreamCone,
@@ -104,19 +104,10 @@ function MemberFace({ member, className, style }: MemberFaceProps) {
       style={style}
     >
       <circle cx="12" cy="12" r="12" fill={MEMBER_COLORS[member].face} />
-      <circle cx="8.8" cy="10.6" r="1.3" fill={MEMBER_COLORS[member].feature} />
-      <circle
-        cx="15.2"
-        cy="10.6"
-        r="1.3"
-        fill={MEMBER_COLORS[member].feature}
-      />
-      <path
-        d="M8.6 14.3c.9 1.3 2 1.9 3.4 1.9s2.5-.6 3.4-1.9"
-        fill="none"
-        stroke={MEMBER_COLORS[member].feature}
-        strokeWidth="1.6"
-        strokeLinecap="round"
+      {/* 로고와 같은 얼굴, 크기만 작게 */}
+      <SmileFace
+        color={MEMBER_COLORS[member].feature}
+        transform="translate(12 12) scale(0.58)"
       />
     </svg>
   );

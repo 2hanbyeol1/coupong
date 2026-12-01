@@ -2,60 +2,139 @@ interface LogoProps {
   size: number;
 }
 
-/** 꼭지점이 (0,0)에서 아래(줄기 쪽)를 향하는 하트 모양 잎 */
+/** 아래쪽 끝이 (0,0) 근처에서 뭉툭하게 끝나는 하트 모양 잎 */
 const HEART_PATH =
-  "M0 0C-7-6-21-13-21-26C-21-35-14-40-7-39C-3-38.5-1-36 0-33C1-36 3-38.5 7-39C14-40 21-35 21-26C21-13 7-6 0 0Z";
+  "M-6-5C-12-9-21-15-21-26C-21-35-14-40-7-39C-3-38.5-1-36 0-33C1-36 3-38.5 7-39C14-40 21-35 21-26C21-15 12-9 6-5C3-3-3-3-6-5Z";
 
-/** 함께 쓰는 사람마다 다른 색의 잎 (로그인 화면의 나·친구·엄마 색과 같은 계열) */
+/**
+ * 나중에 그린 잎이 앞으로 오도록 왼쪽 → 오른쪽 → 위 순서
+ * shadedSide: 왼쪽 위에서 드는 빛을 등지는 쪽 절반 (잎 좌표 기준, 1이면 +x쪽)
+ */
 const LEAVES = [
-  { rotate: 0, leaf: "#D5EBDF", face: "#3F7D5C" },
-  { rotate: -110, leaf: "#F8DDD0", face: "#B35F3E" },
-  { rotate: 110, leaf: "#DEE5FC", face: "#4A62B8" },
+  { rotate: -110, shadedSide: -1 },
+  { rotate: 110, shadedSide: 1 },
+  { rotate: 0, shadedSide: 1 },
 ] as const;
 
-/** 잎마다 웃는 얼굴이 있는 세잎클로버 */
+/** 클로버 전체를 가운데 두는 위치와, 잎 하나의 위치·크기 */
+const CLOVER_CENTER = "translate(50 56.55)";
+const LEAF_PLACEMENT = "translate(0 1) scale(1.02)";
+
+/** 잎맥을 따라 접힌 쪽이 어두워지는 정도와, 접힌 선의 부드러움 */
+const FOLD_OPACITY = 0.2;
+const FOLD_SOFTNESS = 1.5;
+
+const SHADOW_COLOR = "#0B3D27";
+
+const ID_PREFIX = "logo-clover";
+const GRADIENT_ID = `${ID_PREFIX}-gradient`;
+const SHADOW_ID = `${ID_PREFIX}-shadow`;
+const CLOVER_MASK_ID = `${ID_PREFIX}-mask`;
+const leafMaskId = (index: number) => `${ID_PREFIX}-leaf-${index}`;
+const foldGradientId = (side: number) => `${ID_PREFIX}-fold-${side}`;
+
+const leafTransform = (rotate: number) =>
+  `${CLOVER_CENTER} rotate(${rotate}) ${LEAF_PLACEMENT}`;
+
+/** 잎 하나 (같은 색·그라데이션 테두리로 하트 모서리를 둥글게) */
+function Leaf({ rotate, color }: { rotate: number; color: string }) {
+  return (
+    <g transform={leafTransform(rotate)}>
+      <path
+        d={HEART_PATH}
+        fill={color}
+        stroke={color}
+        strokeWidth="5"
+        strokeLinejoin="round"
+      />
+    </g>
+  );
+}
+
+/** 진짜 세잎클로버처럼 잎마다 잎맥을 따라 접힌 그림자가 있는 초록 세잎클로버 */
 function Logo({ size }: LogoProps) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 100 100"
+      viewBox="4 6 92 92"
       role="img"
       aria-label="로고"
     >
-      <path
-        d="M50 54Q54 74 45 93"
-        fill="none"
-        stroke="#A9D3BC"
-        strokeWidth="5.5"
-        strokeLinecap="round"
-      />
-      <g transform="translate(50 52)">
-        {LEAVES.map(({ rotate, leaf, face }) => (
-          <g
-            key={rotate}
-            transform={`rotate(${rotate}) translate(0 -3) scale(0.9)`}
+      <defs>
+        {/*
+          잎 끝(클로버 가운데)이 짙고 바깥으로 갈수록 밝아지는 그라데이션
+          잎 좌표 기준이라 잎이 돌아가도 늘 가운데 쪽이 짙음
+        */}
+        <radialGradient
+          id={GRADIENT_ID}
+          gradientUnits="userSpaceOnUse"
+          cx="0"
+          cy="-2"
+          r="42"
+        >
+          <stop offset="0" stopColor="#257552" />
+          <stop offset="0.5" stopColor="#3AA073" />
+          <stop offset="1" stopColor="#4BB482" />
+        </radialGradient>
+
+        {/* 잎 가운데 선(x=0)을 지나면서 한쪽 절반이 어두워지는 그라데이션 */}
+        {[1, -1].map((side) => (
+          <linearGradient
+            key={side}
+            id={foldGradientId(side)}
+            gradientUnits="userSpaceOnUse"
+            x1={-FOLD_SOFTNESS * side}
+            y1="0"
+            x2={FOLD_SOFTNESS * 2 * side}
+            y2="0"
           >
-            {/* 같은 색 테두리로 하트 모서리를 둥글게 */}
-            <path
-              d={HEART_PATH}
-              fill={leaf}
-              stroke={leaf}
-              strokeWidth="5"
-              strokeLinejoin="round"
+            <stop offset="0" stopColor={SHADOW_COLOR} stopOpacity="0" />
+            <stop
+              offset="1"
+              stopColor={SHADOW_COLOR}
+              stopOpacity={FOLD_OPACITY}
             />
-            {/* 잎이 기울어도 얼굴은 똑바로 */}
-            <g
-              transform={`translate(0 -22) rotate(${-rotate}) translate(0 22)`}
-            >
-              <circle cx="-5.5" cy="-24" r="2.6" fill={face} />
-              <circle cx="5.5" cy="-24" r="2.6" fill={face} />
-              <path
-                d="M-5.5 -17.5Q0 -12.5 5.5 -17.5"
-                fill="none"
-                stroke={face}
-                strokeWidth="3"
-                strokeLinecap="round"
+          </linearGradient>
+        ))}
+
+        {/* 접힌 그림자가 제 잎 밖으로 넘치지 않게 */}
+        {LEAVES.map(({ rotate }, index) => (
+          <mask key={rotate} id={leafMaskId(index)}>
+            <Leaf rotate={rotate} color="#fff" />
+          </mask>
+        ))}
+
+        {/* 그림자가 클로버 바깥으로 번지지 않게 */}
+        <mask id={CLOVER_MASK_ID}>
+          {LEAVES.map(({ rotate }) => (
+            <Leaf key={rotate} rotate={rotate} color="#fff" />
+          ))}
+        </mask>
+
+        <filter id={SHADOW_ID} x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="2.5" />
+        </filter>
+      </defs>
+
+      <g mask={`url(#${CLOVER_MASK_ID})`}>
+        {LEAVES.map(({ rotate, shadedSide }, index) => (
+          <g key={rotate}>
+            {/* 앞 잎이 뒤 잎에 드리우는 흐린 그림자로 잎을 구분 */}
+            {index > 0 && (
+              <g filter={`url(#${SHADOW_ID})`} opacity="0.6">
+                <Leaf rotate={rotate} color={SHADOW_COLOR} />
+              </g>
+            )}
+            <Leaf rotate={rotate} color={`url(#${GRADIENT_ID})`} />
+            <g mask={`url(#${leafMaskId(index)})`}>
+              <rect
+                transform={leafTransform(rotate)}
+                x="-30"
+                y="-50"
+                width="60"
+                height="55"
+                fill={`url(#${foldGradientId(shadedSide)})`}
               />
             </g>
           </g>
