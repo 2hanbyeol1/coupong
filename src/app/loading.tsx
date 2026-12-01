@@ -1,11 +1,16 @@
-import { LoaderCircle } from "lucide-react";
-
+import { Logo } from "@/shared/ui";
 import { CenteredView } from "@/shared/ui/CenteredView";
 
 function Loading() {
   return (
     <CenteredView>
-      <LoaderCircle className="stroke-primary size-10 animate-spin" />
+      <div
+        role="status"
+        aria-label="불러오는 중"
+        className="animate-breathe motion-reduce:animate-none"
+      >
+        <Logo size={56} />
+      </div>
     </CenteredView>
   );
 }

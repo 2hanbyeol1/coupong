@@ -27,13 +27,13 @@ function SelectOrganizationButton() {
       <button
         type="button"
         aria-expanded={isOpen}
-        className="flex cursor-pointer items-center gap-1"
+        className="flex min-w-0 cursor-pointer items-center gap-1"
         onClick={handleButtonClick}
       >
-        <SelectedOrganization className="text-primary cursor-pointer items-center gap-1 text-xl font-semibold" />
+        <SelectedOrganization className="text-primary min-w-0 cursor-pointer items-center gap-1 truncate text-xl font-semibold" />
         <ChevronDown
           className={cn(
-            "stroke-primary/80 duration-200",
+            "stroke-primary/80 shrink-0 duration-200",
             isOpen && "-rotate-180",
           )}
           size={20}

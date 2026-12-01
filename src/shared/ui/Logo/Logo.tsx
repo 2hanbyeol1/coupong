@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 interface LogoProps {
   size: number;
 }
@@ -26,13 +28,6 @@ const FOLD_SOFTNESS = 1.5;
 
 const SHADOW_COLOR = "#0B3D27";
 
-const ID_PREFIX = "logo-clover";
-const GRADIENT_ID = `${ID_PREFIX}-gradient`;
-const SHADOW_ID = `${ID_PREFIX}-shadow`;
-const CLOVER_MASK_ID = `${ID_PREFIX}-mask`;
-const leafMaskId = (index: number) => `${ID_PREFIX}-leaf-${index}`;
-const foldGradientId = (side: number) => `${ID_PREFIX}-fold-${side}`;
-
 const leafTransform = (rotate: number) =>
   `${CLOVER_CENTER} rotate(${rotate}) ${LEAF_PLACEMENT}`;
 
@@ -53,6 +48,15 @@ function Leaf({ rotate, color }: { rotate: number; color: string }) {
 
 /** 진짜 세잎클로버처럼 잎마다 잎맥을 따라 접힌 그림자가 있는 초록 세잎클로버 */
 function Logo({ size }: LogoProps) {
+  // 한 화면에 로고가 여럿이어도(헤더 + 에러 화면 등) 그라데이션·마스크 id가 겹치지 않게
+  // (url(#...) 안에서 깨지지 않도록 영문·숫자만 남김)
+  const idPrefix = `logo-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const gradientId = `${idPrefix}-gradient`;
+  const shadowId = `${idPrefix}-shadow`;
+  const cloverMaskId = `${idPrefix}-mask`;
+  const leafMaskId = (index: number) => `${idPrefix}-leaf-${index}`;
+  const foldGradientId = (side: number) => `${idPrefix}-fold-${side}`;
+
   return (
     <svg
       width={size}
@@ -67,7 +71,7 @@ function Logo({ size }: LogoProps) {
           잎 좌표 기준이라 잎이 돌아가도 늘 가운데 쪽이 짙음
         */}
         <radialGradient
-          id={GRADIENT_ID}
+          id={gradientId}
           gradientUnits="userSpaceOnUse"
           cx="0"
           cy="-2"
@@ -106,27 +110,27 @@ function Logo({ size }: LogoProps) {
         ))}
 
         {/* 그림자가 클로버 바깥으로 번지지 않게 */}
-        <mask id={CLOVER_MASK_ID}>
+        <mask id={cloverMaskId}>
           {LEAVES.map(({ rotate }) => (
             <Leaf key={rotate} rotate={rotate} color="#fff" />
           ))}
         </mask>
 
-        <filter id={SHADOW_ID} x="-30%" y="-30%" width="160%" height="160%">
+        <filter id={shadowId} x="-30%" y="-30%" width="160%" height="160%">
           <feGaussianBlur stdDeviation="2.5" />
         </filter>
       </defs>
 
-      <g mask={`url(#${CLOVER_MASK_ID})`}>
+      <g mask={`url(#${cloverMaskId})`}>
         {LEAVES.map(({ rotate, shadedSide }, index) => (
           <g key={rotate}>
             {/* 앞 잎이 뒤 잎에 드리우는 흐린 그림자로 잎을 구분 */}
             {index > 0 && (
-              <g filter={`url(#${SHADOW_ID})`} opacity="0.6">
+              <g filter={`url(#${shadowId})`} opacity="0.6">
                 <Leaf rotate={rotate} color={SHADOW_COLOR} />
               </g>
             )}
-            <Leaf rotate={rotate} color={`url(#${GRADIENT_ID})`} />
+            <Leaf rotate={rotate} color={`url(#${gradientId})`} />
             <g mask={`url(#${leafMaskId(index)})`}>
               <rect
                 transform={leafTransform(rotate)}
