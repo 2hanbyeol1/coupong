@@ -13,13 +13,17 @@ const HEART_PATH =
  * shadedSide: 왼쪽 위에서 드는 빛을 등지는 쪽 절반 (잎 좌표 기준, 1이면 +x쪽)
  */
 const LEAVES = [
-  { rotate: -110, shadedSide: -1 },
-  { rotate: 110, shadedSide: 1 },
+  { rotate: -120, shadedSide: -1 },
+  { rotate: 120, shadedSide: 1 },
   { rotate: 0, shadedSide: 1 },
 ] as const;
 
-/** 클로버 전체를 가운데 두는 위치와, 잎 하나의 위치·크기 */
-const CLOVER_CENTER = "translate(50 56.55)";
+/**
+ * 잎 세 개가 모이는 점(돌릴 때의 중심) 위치와, 잎 하나의 위치·크기
+ * 잎이 120°씩 고르게 놓여 있어 이 점을 중심으로 돌리면 흔들리지 않음
+ * (위 잎이 더 길어서, 클로버 전체가 가운데 보이도록 이 점은 살짝 아래에 있음)
+ */
+const CLOVER_CENTER = "translate(50 54.75)";
 const LEAF_PLACEMENT = "translate(0 1) scale(1.02)";
 
 /** 잎맥을 따라 접힌 쪽이 어두워지는 정도와, 접힌 선의 부드러움 */
