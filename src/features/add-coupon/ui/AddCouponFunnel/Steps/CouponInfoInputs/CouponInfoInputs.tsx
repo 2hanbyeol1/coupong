@@ -215,13 +215,27 @@ function CouponInfoInputs({
     useState<AutocompleteFieldName | null>(null);
 
   // 이미지 개수에 맞춰 coupons 배열 길이 동기화
+  // 입력칸이 먼저 연결되면 쿠폰이 입력칸 값(사용처·이름·유효 기간)만 가진 채 만들어지므로,
+  // 길이가 같아도 빠진 값(종류·금액)이 있으면 기본값으로 채움
   useEffect(() => {
     const current = getValues("coupons") ?? [];
-    if (current.length === imagePreviews.length) return;
+    const isComplete = (coupon: Partial<CouponInfoFormValues> | undefined) =>
+      !!coupon &&
+      (Object.keys(EMPTY_COUPON_INFO) as (keyof CouponInfoFormValues)[]).every(
+        (key) => coupon[key] !== undefined,
+      );
+    if (current.length === imagePreviews.length && current.every(isComplete)) {
+      return;
+    }
 
-    const next: CouponInfoFormValues[] = imagePreviews.map(
-      (_, index) => current[index] ?? { ...EMPTY_COUPON_INFO },
-    );
+    const next: CouponInfoFormValues[] = imagePreviews.map((_, index) => ({
+      ...EMPTY_COUPON_INFO,
+      ...Object.fromEntries(
+        Object.entries(current[index] ?? {}).filter(
+          ([, value]) => value !== undefined,
+        ),
+      ),
+    }));
     setValue("coupons", next, { shouldValidate: false, shouldDirty: true });
 
     if (currentIndex >= imagePreviews.length) {
