@@ -150,8 +150,8 @@ export async function leaveOrganization(
 }
 
 /**
- * 내가 속한 그룹 id 목록 (로그인하지 않았으면 null)
- * 저장해 둔 선택 그룹이 아직 유효한지 확인하는 데 씀
+ * 내가 속한 그룹 id 목록, 최근에 들어간 그룹부터 (로그인하지 않았으면 null)
+ * 저장해 둔 선택 그룹이 아직 유효한지 확인하고, 선택한 그룹이 없을 때 자동으로 고르는 데 씀
  */
 export async function getMyOrganizationIds() {
   const supabase = createBrowserClient();
@@ -163,7 +163,8 @@ export async function getMyOrganizationIds() {
   const { data, error } = await supabase
     .from(MEMBER_TABLE)
     .select("organization_id")
-    .eq("user_id", session.user.id);
+    .eq("user_id", session.user.id)
+    .order("created_at", { ascending: false });
 
   if (error) {
     console.error(`내 그룹 목록 조회 중 에러 발생: ${error.message}`);

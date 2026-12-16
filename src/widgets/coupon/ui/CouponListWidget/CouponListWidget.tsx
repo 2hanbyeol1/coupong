@@ -32,7 +32,8 @@ function CouponListWidget({ keyword, stickyTabs }: CouponListWidgetProps) {
 
   if (!isHydrated) return <CouponListWidgetSkeleton />;
 
-  if (!selectedOrganizationId) return <SelectOrganizationPrompt />;
+  if (!selectedOrganizationId)
+    return <SelectOrganizationPrompt fallback={<CouponListWidgetSkeleton />} />;
 
   const filter = { organizationId: selectedOrganizationId, keyword };
 
