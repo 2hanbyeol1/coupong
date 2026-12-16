@@ -8,8 +8,7 @@ import {
   getSessionUser,
   getUserById,
   getUserGroups,
-  updateUserProfile,
-  uploadUserImage,
+  updateMyProfile,
 } from "./api";
 import { USER_QUERY_KEY } from "./query-key";
 import { UserType } from "./type";
@@ -41,19 +40,8 @@ export const getInfiniteOrganizationsOption = () =>
       ),
   });
 
-export const updateUserProfileOption = () =>
+export const updateMyProfileOption = () =>
   mutationOptions({
-    mutationFn: async (newProfile: Partial<UserType>) =>
-      await updateUserProfile(newProfile),
-  });
-
-export const uploadUserImageOption = () =>
-  mutationOptions({
-    mutationFn: async ({
-      userId,
-      newUserImage,
-    }: {
-      userId: string;
-      newUserImage: File;
-    }) => await uploadUserImage(userId, newUserImage),
+    mutationFn: async (variables: Parameters<typeof updateMyProfile>[0]) =>
+      await updateMyProfile(variables),
   });

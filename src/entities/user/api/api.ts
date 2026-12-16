@@ -1,14 +1,18 @@
 import { getAuthUser } from "@/entities/auth/api/api";
 import createBrowserClient from "@/shared/lib/supabase/client";
-import { getSupabasePublicImageUrl } from "@/shared/lib/util/image";
 
 import { getUserErrorMessage } from "../lib/error";
+import {
+  isUploadedImagePath,
+  ProfilePresetId,
+  toPresetImagePath,
+  USER_IMAGE_BUCKET,
+} from "../lib/profile-image";
 
 import { UserType } from "./type";
 
 const USER_TABLE = "users";
 const USER_GROUP_TABLE = "user_organization";
-export const USER_IMAGE_BUCKET = "user-image";
 
 export async function getSessionUser() {
   const user = await getAuthUser();
@@ -85,7 +89,7 @@ export async function updateUserProfile(newProfile: Partial<UserType>) {
   }
 }
 
-export const uploadUserImage = async (userId: string, imageFile: File) => {
+async function uploadUserImage(userId: string, imageFile: File) {
   const supabase = createBrowserClient();
 
   const { data, error } = await supabase.storage
@@ -99,9 +103,54 @@ export const uploadUserImage = async (userId: string, imageFile: File) => {
     throw new Error("사용자 프로필 이미지 업로드에 실패했어요");
   }
   return data.path;
-};
+}
 
-export function getUserImageUrl(imagePath: UserType["image_path"]) {
-  if (!imagePath) return null;
-  return getSupabasePublicImageUrl(USER_IMAGE_BUCKET, imagePath).data.publicUrl;
+/** 프로필 이미지를 바꿀 내용: 지우기 / 웃는 얼굴 / 새 사진 */
+export type UserImageChange =
+  | { type: "none" }
+  | { type: "preset"; presetId: ProfilePresetId }
+  | { type: "photo"; file: File };
+
+/**
+ * 내 정보(이름·프로필 이미지)를 한 번에 바꿈 (바꾸지 않을 것은 빼고 넘김)
+ * 프로필 이미지를 바꾸면 이전에 올린 사진 파일은 더 쓰지 않으므로 지움 (지우지 못해도 성공으로 봄)
+ */
+export async function updateMyProfile({
+  name,
+  image,
+  previousImagePath,
+}: {
+  name?: UserType["name"];
+  image?: UserImageChange;
+  previousImagePath: UserType["image_path"];
+}) {
+  const user = await getAuthUser();
+  const newProfile: Partial<UserType> = {};
+  if (name !== undefined) newProfile.name = name;
+  if (image) {
+    newProfile.image_path =
+      image.type === "photo"
+        ? await uploadUserImage(user.id, image.file)
+        : image.type === "preset"
+          ? toPresetImagePath(image.presetId)
+          : null;
+  }
+
+  await updateUserProfile(newProfile);
+
+  if (
+    image &&
+    isUploadedImagePath(previousImagePath) &&
+    previousImagePath !== newProfile.image_path
+  ) {
+    const supabase = createBrowserClient();
+    const { error } = await supabase.storage
+      .from(USER_IMAGE_BUCKET)
+      .remove([previousImagePath]);
+    if (error) {
+      console.error(
+        `이전 프로필 이미지 파일을 지우는 중 에러 발생: ${error.message}`,
+      );
+    }
+  }
 }

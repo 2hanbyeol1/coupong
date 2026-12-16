@@ -1,76 +1,62 @@
 "use client";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { User } from "lucide-react";
+import { useState } from "react";
+import { Plus } from "lucide-react";
 
-import { getUserImageUrl } from "@/entities/user/api/api";
-import {
-  getUserOption,
-  updateUserProfileOption,
-  uploadUserImageOption,
-} from "@/entities/user/api/query";
-import { USER_QUERY_KEY } from "@/entities/user/api/query-key";
-import useToast from "@/shared/lib/hook/useToast";
+import { UserType } from "@/entities/user/api/type";
+import { ProfileImageSource } from "@/entities/user/lib/profile-image";
+import { UserImage } from "@/entities/user/ui/UserImage";
 import { cn } from "@/shared/lib/util/cn";
-import { ImageInput } from "@/shared/ui";
-import Skeleton from "@/shared/ui/Skeleton";
+
+import { ImageDraft } from "../../lib/image-draft";
+import { ProfileImageSheet } from "../ProfileImageSheet";
 
 interface UserImageInputProps {
+  /** 보여줄 프로필 이미지 (고른 것이 있으면 그것) */
+  source: ProfileImageSource;
+  userName: UserType["name"];
+  onChange: (draft: ImageDraft) => void;
+  disabled?: boolean;
   className?: string;
 }
 
-function UserImageInput({ className }: UserImageInputProps) {
-  const { addToast } = useToast();
-  const queryClient = useQueryClient();
+const SIZE = 80;
 
-  const { data: user, isPending, isError } = useQuery(getUserOption(""));
-
-  const { mutate: uploadUserImage, isPending: isUploading } = useMutation({
-    ...uploadUserImageOption(),
-    onSuccess: (data) => {
-      updateUserProfile({ image_path: data });
-    },
-  });
-
-  const { mutate: updateUserProfile, isPending: isUpdatingProfile } =
-    useMutation({
-      ...updateUserProfileOption(),
-      onSuccess: () => {
-        addToast({
-          message: "사용자 프로필 이미지가 수정되었어요",
-        });
-        queryClient.invalidateQueries({
-          queryKey: USER_QUERY_KEY.USER(""),
-        });
-      },
-      onError: () => {
-        addToast({
-          message: "사용자 프로필 이미지 수정에 실패했어요",
-        });
-      },
-    });
-
-  const isUploadingImage = isUploading || isUpdatingProfile;
-
-  if (isPending) return <Skeleton className="h-20 w-20 rounded-full" />;
-  if (isError) return <div>에러</div>;
+/** 프로필 이미지, 누르면 프로필 이미지 선택 시트를 엶 */
+function UserImageInput({
+  source,
+  userName,
+  onChange,
+  disabled,
+  className,
+}: UserImageInputProps) {
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   return (
-    <ImageInput
-      className={cn(
-        "h-20 w-20 rounded-full duration-200 hover:-translate-y-1.5",
-        className,
-      )}
-      defaultImageUrl={getUserImageUrl(user.image_path)}
-      previewImageIcon={<User className="stroke-dark" size={32} />}
-      previewImageClassName="object-cover"
-      aspect="square"
-      rounded="full"
-      disabled={isUploadingImage}
-      onImageChange={({ imageFile }) => {
-        if (isUploadingImage) return;
-        uploadUserImage({ userId: user.user_id, newUserImage: imageFile });
-      }}
-    />
+    <>
+      <button
+        type="button"
+        onClick={() => setIsSheetOpen(true)}
+        disabled={disabled}
+        aria-label="프로필 이미지 바꾸기"
+        className={cn(
+          "relative cursor-pointer rounded-full duration-200 hover:-translate-y-1.5 disabled:cursor-default disabled:hover:translate-y-0",
+          className,
+        )}
+      >
+        <UserImage source={source} size={SIZE} name={userName} />
+        <span className="bg-light border-surface absolute right-0 bottom-0 flex h-[22px] w-[22px] items-center justify-center rounded-full border-2">
+          <Plus className="stroke-ink" size={12} strokeWidth={2.75} />
+        </span>
+      </button>
+
+      <ProfileImageSheet
+        open={isSheetOpen}
+        onClose={() => setIsSheetOpen(false)}
+        source={source}
+        userName={userName}
+        onSelect={onChange}
+      />
+    </>
   );
 }
 
