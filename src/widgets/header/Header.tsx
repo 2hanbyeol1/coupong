@@ -12,6 +12,8 @@ import { Logo } from "@/shared/ui";
 
 interface HeaderProps {
   title?: string;
+  /** 제목 위치: 왼쪽(뒤로 가기·그룹 버튼 옆, 기본) 또는 헤더 가운데 */
+  titleAlign?: "left" | "center";
   /** 왼쪽 맨 앞에 작은 로고 (뒤로 가기 버튼이 없는 홈 같은 화면용) */
   withLogo?: boolean;
   withOrganizationButton?: boolean;
@@ -22,6 +24,7 @@ interface HeaderProps {
 
 function Header({
   title,
+  titleAlign = "left",
   withLogo,
   withOrganizationButton,
   withBackButton,
@@ -40,6 +43,8 @@ function Header({
       router.replace(ROUTES.HOME);
     }
   };
+
+  const isTitleCentered = titleAlign === "center";
 
   const handleSearch = () => {
     router.push(ROUTES.SEARCH());
@@ -70,11 +75,19 @@ function Header({
           </button>
         )}
         {withOrganizationButton && <SelectOrganizationButton />}
-        {withOrganizationButton && title && (
+        {withOrganizationButton && title && !isTitleCentered && (
           <div className="text-light shrink-0 text-xl font-semibold">/</div>
         )}
-        {title && <div className="shrink-0 text-xl font-semibold">{title}</div>}
+        {title && !isTitleCentered && (
+          <div className="shrink-0 text-xl font-semibold">{title}</div>
+        )}
       </div>
+      {/* 양옆 버튼과 상관없이 헤더 한가운데 (길면 말줄임) */}
+      {title && isTitleCentered && (
+        <div className="pointer-events-none absolute left-1/2 max-w-[60%] -translate-x-1/2 truncate text-xl font-semibold">
+          {title}
+        </div>
+      )}
       <div className="flex shrink-0 items-center gap-4 pl-3">
         {withSearchButton && (
           <button
