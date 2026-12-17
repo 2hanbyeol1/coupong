@@ -12,6 +12,7 @@ import { USER_QUERY_KEY } from "@/entities/user/api/query-key";
 import { UserType } from "@/entities/user/api/type";
 import { getProfileImageSource } from "@/entities/user/lib/profile-image";
 import useToast from "@/shared/lib/hook/useToast";
+import useToastAnchor from "@/shared/lib/hook/useToastAnchor";
 import { Button } from "@/shared/ui";
 import Skeleton from "@/shared/ui/Skeleton";
 
@@ -40,6 +41,8 @@ function EditProfileForm() {
 
 function EditProfileFormContent({ user }: { user: UserType }) {
   const { addToast } = useToast();
+  // 토스트가 하단 버튼을 가리지 않고 그 위에 뜨도록
+  const toastAnchorRef = useToastAnchor<HTMLElement>();
   const queryClient = useQueryClient();
   const {
     register,
@@ -115,7 +118,13 @@ function EditProfileFormContent({ user }: { user: UserType }) {
 
       {/* 화면 맨 아래에 고정 */}
       <div className="shrink-0 px-6 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-        <Button type="submit" size="lg" full disabled={!canSubmit}>
+        <Button
+          ref={toastAnchorRef}
+          type="submit"
+          size="lg"
+          full
+          disabled={!canSubmit}
+        >
           {isPending ? "수정 중" : "수정"}
         </Button>
       </div>

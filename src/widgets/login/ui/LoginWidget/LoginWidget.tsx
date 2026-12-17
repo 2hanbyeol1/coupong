@@ -1,5 +1,5 @@
 import { LoginButton } from "@/entities/auth/ui";
-import { Logo } from "@/shared/ui";
+import { Logo, ToastAnchor } from "@/shared/ui";
 
 import CouponPreview from "./CouponPreview";
 
@@ -26,6 +26,8 @@ function LoginWidget() {
       </div>
 
       <div className="pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        {/* 토스트가 로그인 버튼을 가리지 않고 그 위에 뜨도록 */}
+        <ToastAnchor />
         <LoginButton />
       </div>
     </div>

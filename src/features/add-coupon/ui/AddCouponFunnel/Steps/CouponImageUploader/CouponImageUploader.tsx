@@ -17,6 +17,7 @@ import {
 } from "@/features/add-coupon/lib/schema";
 import useModal from "@/shared/lib/hook/useModal";
 import useToast from "@/shared/lib/hook/useToast";
+import useToastAnchor from "@/shared/lib/hook/useToastAnchor";
 import { cn } from "@/shared/lib/util/cn";
 import { Button } from "@/shared/ui";
 
@@ -75,6 +76,8 @@ function CouponImageUploader({
     useFormContext<AddCouponFormValues>();
   const coupons = useWatch({ control, name: "coupons" });
   const { addToast } = useToast();
+  // 토스트가 하단 버튼을 가리지 않고 그 위에 뜨도록
+  const toastAnchorRef = useToastAnchor<HTMLElement>();
   const { showModal, hideModal } = useModal();
   const { selectedOrganizationId, isHydrated } = useOrganizationStore();
   const inputId = useId();
@@ -295,6 +298,7 @@ function CouponImageUploader({
 
       <div className="flex shrink-0 flex-col gap-3 pt-4">
         <Button
+          ref={toastAnchorRef}
           onClick={onNext}
           disabled={isNextDisabled}
           color="primary"

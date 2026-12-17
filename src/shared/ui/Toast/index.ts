@@ -1,1 +1,1 @@
-export { default as Toast, ToastBottomAnchor } from "./Toast";
+export { default as Toast, ToastAnchor } from "./Toast";

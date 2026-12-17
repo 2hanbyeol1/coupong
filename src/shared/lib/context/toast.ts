@@ -4,11 +4,6 @@ export interface ToastType {
   id: string;
   message: string;
   duration?: number; // ms
-  /**
-   * 표시 위치 (기본: top)
-   * - bottom: 화면에 ToastBottomAnchor가 있으면 그 자리에, 없으면 화면 아래쪽에 표시
-   */
-  placement?: "top" | "bottom";
   /** 메시지 옆 버튼 (예: 되돌리기). 누르면 실행하고 토스트를 닫음 */
   action?: {
     label: string;
@@ -19,14 +14,17 @@ export interface ToastType {
 interface ToastContextType {
   addToast: (toastType: Omit<ToastType, "id">) => void;
   deleteToast: (id: string) => void;
-  /** 아래쪽 토스트를 띄울 자리 등록 (ToastBottomAnchor가 사용) */
-  setBottomAnchor: (element: HTMLElement | null) => void;
+  /**
+   * 토스트를 이 요소 바로 위에 띄우도록 등록 (useToastAnchor가 사용)
+   * 반환한 함수를 부르면 등록 해제
+   */
+  registerAnchor: (element: HTMLElement) => () => void;
 }
 
 const ToastContext = createContext<ToastContextType>({
   addToast: () => {},
   deleteToast: () => {},
-  setBottomAnchor: () => {},
+  registerAnchor: () => () => {},
 });
 
 export default ToastContext;

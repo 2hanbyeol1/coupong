@@ -9,6 +9,7 @@ import {
 } from "framer-motion";
 
 import useMediaQuery from "@/shared/lib/hook/useMediaQuery";
+import useToastAnchor from "@/shared/lib/hook/useToastAnchor";
 import useDimStatusBar from "@/shared/lib/theme/useDimStatusBar";
 import { cn } from "@/shared/lib/util/cn";
 
@@ -73,6 +74,7 @@ function BottomSheet({
   const titleId = useId();
   const dragControls = useDragControls();
   const isModal = useMediaQuery(MODAL_MEDIA_QUERY);
+  const toastAnchorRef = useToastAnchor<HTMLDivElement>();
   useDimStatusBar(open);
   const [isMounted, setIsMounted] = useState(false);
   const requestClose = () => {
@@ -207,7 +209,8 @@ function BottomSheet({
             </div>
             {footer && (
               <div className="shrink-0 px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-                {footer}
+                {/* 시트가 열려 있는 동안 토스트는 이 버튼들 위에 뜸 */}
+                <div ref={toastAnchorRef}>{footer}</div>
               </div>
             )}
           </motion.div>

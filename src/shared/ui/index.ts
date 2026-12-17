@@ -15,5 +15,5 @@ export { MoreMenu } from "./MoreMenu";
 export { SmileFace } from "./SmileFace";
 export { SuggestionChips } from "./SuggestionChips";
 export { TextInput } from "./TextInput";
-export { Toast, ToastBottomAnchor } from "./Toast";
+export { Toast, ToastAnchor } from "./Toast";
 export { ToggleChip } from "./ToggleChip";

@@ -26,7 +26,7 @@ import { ROUTES } from "@/shared/config/routes";
 import useToast from "@/shared/lib/hook/useToast";
 import useWakeLock from "@/shared/lib/hook/useWakeLock";
 import { formatWon } from "@/shared/lib/util/money";
-import { ToastBottomAnchor } from "@/shared/ui";
+import { ToastAnchor } from "@/shared/ui";
 
 import CouponDetailPanel from "./CouponDetailPanel";
 import { CouponDetailPanelSkeleton } from "./CouponDetailWidgetSkeleton";
@@ -133,8 +133,7 @@ function CouponDetail({ initialCoupon, keyword }: CouponDetailProps) {
 
   const { mutate: cancelCouponUse } = useMutation(
     cancelCouponUseOption(queryClient, {
-      onSuccess: () =>
-        addToast({ message: "쿠폰 사용을 되돌렸어요", placement: "bottom" }),
+      onSuccess: () => addToast({ message: "쿠폰 사용을 되돌렸어요" }),
       onError: (error) => addToast({ message: error.message }),
     }),
   );
@@ -151,8 +150,7 @@ function CouponDetail({ initialCoupon, keyword }: CouponDetailProps) {
 
   const { mutate: deleteCouponUsage } = useMutation(
     deleteCouponUsageOption(queryClient, {
-      onSuccess: () =>
-        addToast({ message: "쿠폰 사용을 되돌렸어요", placement: "bottom" }),
+      onSuccess: () => addToast({ message: "쿠폰 사용을 되돌렸어요" }),
       onError: (error) => addToast({ message: error.message }),
     }),
   );
@@ -170,8 +168,6 @@ function CouponDetail({ initialCoupon, keyword }: CouponDetailProps) {
     addToast({
       message: getMessage(),
       duration: COUPON_USE_UNDO_DURATION,
-      // 방금 누른 사용 완료 버튼 가까이에 띄움
-      placement: "bottom",
       action: {
         label: "되돌리기",
         onClick: () => {
@@ -236,7 +232,7 @@ function CouponDetail({ initialCoupon, keyword }: CouponDetailProps) {
           dismissed={isExpanded || currentId !== initialCoupon.id}
         />
         {/* 하단 패널 바로 위 */}
-        <ToastBottomAnchor className="absolute inset-x-4 bottom-3 z-20 mx-auto max-w-md" />
+        <ToastAnchor className="absolute inset-x-0 bottom-0" />
       </div>
       <Suspense fallback={<CouponDetailPanelSkeleton />}>
         <CouponDetailPanel

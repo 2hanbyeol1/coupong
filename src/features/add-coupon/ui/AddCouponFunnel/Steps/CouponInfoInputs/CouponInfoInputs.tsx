@@ -41,6 +41,7 @@ import {
 import useIsKeyboardOpen from "@/shared/lib/hook/useIsKeyboardOpen";
 import useModal from "@/shared/lib/hook/useModal";
 import useToast from "@/shared/lib/hook/useToast";
+import useToastAnchor from "@/shared/lib/hook/useToastAnchor";
 import { cn } from "@/shared/lib/util/cn";
 import {
   formatKoreanDate,
@@ -197,6 +198,8 @@ function CouponInfoInputs({
 
   const reactId = useId();
   const { addToast } = useToast();
+  // 토스트가 하단 버튼을 가리지 않고 그 위에 뜨도록
+  const toastAnchorRef = useToastAnchor<HTMLElement>();
   const { showModal, hideModal } = useModal();
   const { selectedOrganizationId } = useOrganizationStore();
   const today = useMemo(() => getTodayDateInputValue(), []);
@@ -741,6 +744,7 @@ function CouponInfoInputs({
             />
           </div>
           <Button
+            ref={toastAnchorRef}
             type="submit"
             size="lg"
             full
@@ -979,7 +983,7 @@ function CouponInfoInputs({
             </div>
           </div>
 
-          <div className="flex shrink-0 gap-2">
+          <div ref={toastAnchorRef} className="flex shrink-0 gap-2">
             <Button
               type="button"
               onClick={handlePrevButtonClick}
