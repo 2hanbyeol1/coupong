@@ -133,6 +133,8 @@ function BottomSheet({
           />
           <motion.div
             key="bottom-sheet-panel"
+            // 열려 있는 동안 토스트는 시트 내용을 가리지 않게 시트 윗변 바로 위에 뜸
+            ref={toastAnchorRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby={title ? titleId : undefined}
@@ -209,8 +211,7 @@ function BottomSheet({
             </div>
             {footer && (
               <div className="shrink-0 px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-                {/* 시트가 열려 있는 동안 토스트는 이 버튼들 위에 뜸 */}
-                <div ref={toastAnchorRef}>{footer}</div>
+                {footer}
               </div>
             )}
           </motion.div>

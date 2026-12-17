@@ -21,8 +21,8 @@ const ACTION_DURATION = 5000;
 
 /** 등록된 요소(하단 버튼 등)와 토스트 사이 간격(px) */
 const ANCHOR_GAP = 12;
-/** 키보드가 올라왔을 때 키보드와 토스트 사이 간격(px) */
-const KEYBOARD_GAP = 16;
+/** 보이는 영역 위아래 끝(키보드 윗면 등)과 토스트 사이 최소 간격(px) */
+const VISIBLE_EDGE_GAP = 16;
 
 interface ToastProps {
   toast: ToastType;
@@ -87,28 +87,47 @@ function Toast({
 const isShown = (element: HTMLElement) =>
   element.isConnected && element.getClientRects().length > 0;
 
+interface ToastBottomParams {
+  anchors: HTMLElement[];
+  fallback: HTMLElement | null;
+  /** 토스트 목록 전체 높이 */
+  listHeight: number;
+  /** 상태바·노치 높이 (safe-area-inset-top) */
+  topInset: number;
+}
+
 /**
  * 토스트 목록의 아래 끝이 올 위치 (화면 위에서부터 px)
  * - 등록된 요소가 있으면 가장 나중 것의 바로 위, 없으면 화면 아래쪽
  * - 키보드가 올라와 그 자리가 가려지면 키보드 바로 위
+ * - 키보드 때문에 화면이 밀려 그 자리가 위로 벗어나면 보이는 영역 맨 위
  */
-function getToastBottom(anchors: HTMLElement[], fallback: HTMLElement | null) {
+function getToastBottom({
+  anchors,
+  fallback,
+  listHeight,
+  topInset,
+}: ToastBottomParams) {
   const anchor = anchors.findLast(isShown);
   const base = anchor
     ? anchor.getBoundingClientRect().top - ANCHOR_GAP
     : (fallback?.getBoundingClientRect().top ?? window.innerHeight);
 
-  // 키보드가 올라오면 보이는 영역(visual viewport)만 줄어들고 fixed 요소는 그 뒤에 가려짐
+  // 키보드가 올라오면 보이는 영역(visual viewport)만 줄어들고 밀려나,
+  // fixed 요소가 키보드 뒤에 가려지거나 화면 위로 벗어날 수 있음
   const viewport = window.visualViewport;
   if (!viewport) return Math.round(base);
-  const visibleBottom = viewport.offsetTop + viewport.height - KEYBOARD_GAP;
-  return Math.round(Math.min(base, visibleBottom));
+  const maxBottom = viewport.offsetTop + viewport.height - VISIBLE_EDGE_GAP;
+  const minBottom =
+    viewport.offsetTop + topInset + VISIBLE_EDGE_GAP + listHeight;
+  return Math.round(Math.max(Math.min(base, maxBottom), minBottom));
 }
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastType[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
   const fallbackRef = useRef<HTMLDivElement>(null);
+  const topInsetRef = useRef<HTMLDivElement>(null);
   const anchorsRef = useRef<HTMLElement[]>([]);
   const hasToasts = toasts.length > 0;
 
@@ -138,7 +157,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     const place = () => {
       const container = containerRef.current;
       if (container) {
-        const bottom = getToastBottom(anchorsRef.current, fallbackRef.current);
+        const bottom = getToastBottom({
+          anchors: anchorsRef.current,
+          fallback: fallbackRef.current,
+          listHeight: container.offsetHeight,
+          topInset: topInsetRef.current?.offsetHeight ?? 0,
+        });
         if (bottom !== lastBottom) {
           container.style.transform = `translateY(calc(${bottom}px - 100%))`;
           lastBottom = bottom;
@@ -159,6 +183,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         ref={fallbackRef}
         aria-hidden
         className="pointer-events-none fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] h-0"
+      />
+      {/* 상태바·노치 높이를 재는 용도 */}
+      <div
+        ref={topInsetRef}
+        aria-hidden
+        className="pointer-events-none invisible fixed inset-x-0 top-0 h-[env(safe-area-inset-top)]"
       />
       {/* 바텀시트·모달 위에도 보이도록 그보다 위에 그림 */}
       <div
