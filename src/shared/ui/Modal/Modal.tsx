@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 
 import ModalContext, { ModalType } from "@/shared/lib/context/modal";
 import useModal from "@/shared/lib/hook/useModal";
+import useToastAtScreenBottom from "@/shared/lib/hook/useToastAtScreenBottom";
 import useDimStatusBar from "@/shared/lib/theme/useDimStatusBar";
 
 import { Button } from "../Button";
@@ -80,6 +81,8 @@ export function ModalProvider({ children }: { children: React.ReactNode }) {
   const [modalKey, setModalKey] = useState(0);
   // 닫기 시작할 때 바로 되돌리도록 Modal이 아닌 여기서 모달이 있는지로 판단
   useDimStatusBar(modal !== null);
+  // 열려 있는 동안 토스트는 뒤 화면 버튼 위가 아닌 화면 맨 아래에 띄움
+  useToastAtScreenBottom(modal !== null);
 
   const showModal = useCallback((modal: ModalType) => {
     setModal(modal);

@@ -10,6 +10,7 @@ import {
 
 import useMediaQuery from "@/shared/lib/hook/useMediaQuery";
 import useToastAnchor from "@/shared/lib/hook/useToastAnchor";
+import useToastAtScreenBottom from "@/shared/lib/hook/useToastAtScreenBottom";
 import useDimStatusBar from "@/shared/lib/theme/useDimStatusBar";
 import { cn } from "@/shared/lib/util/cn";
 
@@ -74,7 +75,10 @@ function BottomSheet({
   const titleId = useId();
   const dragControls = useDragControls();
   const isModal = useMediaQuery(MODAL_MEDIA_QUERY);
+  // 열려 있는 동안 토스트가 시트 내용을 가리지 않게,
+  // 아래에서 올라오는 시트는 윗변 바로 위에, 가운데 모달은 화면 맨 아래에 띄움
   const toastAnchorRef = useToastAnchor<HTMLDivElement>();
+  useToastAtScreenBottom(open && isModal);
   useDimStatusBar(open);
   const [isMounted, setIsMounted] = useState(false);
   const requestClose = () => {
@@ -133,8 +137,7 @@ function BottomSheet({
           />
           <motion.div
             key="bottom-sheet-panel"
-            // 열려 있는 동안 토스트는 시트 내용을 가리지 않게 시트 윗변 바로 위에 뜸
-            ref={toastAnchorRef}
+            ref={isModal ? undefined : toastAnchorRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby={title ? titleId : undefined}

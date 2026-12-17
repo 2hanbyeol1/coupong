@@ -87,8 +87,13 @@ function Toast({
 const isShown = (element: HTMLElement) =>
   element.isConnected && element.getClientRects().length > 0;
 
+/** 토스트를 띄울 기준. element가 null이면 화면 맨 아래 */
+interface ToastAnchorEntry {
+  element: HTMLElement | null;
+}
+
 interface ToastBottomParams {
-  anchors: HTMLElement[];
+  anchors: ToastAnchorEntry[];
   fallback: HTMLElement | null;
   /** 토스트 목록 전체 높이 */
   listHeight: number;
@@ -98,7 +103,7 @@ interface ToastBottomParams {
 
 /**
  * 토스트 목록의 아래 끝이 올 위치 (화면 위에서부터 px)
- * - 등록된 요소가 있으면 가장 나중 것의 바로 위, 없으면 화면 아래쪽
+ * - 등록된 요소가 있으면 가장 나중 것의 바로 위, 없거나 화면 맨 아래로 등록됐으면 화면 아래쪽
  * - 키보드가 올라와 그 자리가 가려지면 키보드 바로 위
  * - 키보드 때문에 화면이 밀려 그 자리가 위로 벗어나면 보이는 영역 맨 위
  */
@@ -108,7 +113,9 @@ function getToastBottom({
   listHeight,
   topInset,
 }: ToastBottomParams) {
-  const anchor = anchors.findLast(isShown);
+  const anchor = anchors.findLast(
+    ({ element }) => element === null || isShown(element),
+  )?.element;
   const base = anchor
     ? anchor.getBoundingClientRect().top - ANCHOR_GAP
     : (fallback?.getBoundingClientRect().top ?? window.innerHeight);
@@ -128,7 +135,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const fallbackRef = useRef<HTMLDivElement>(null);
   const topInsetRef = useRef<HTMLDivElement>(null);
-  const anchorsRef = useRef<HTMLElement[]>([]);
+  const anchorsRef = useRef<ToastAnchorEntry[]>([]);
   const hasToasts = toasts.length > 0;
 
   const addToast = useCallback((toast: Omit<ToastType, "id">) => {
@@ -139,10 +146,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     setToasts((prev) => prev.filter((toast) => toast.id !== id));
   }, []);
 
-  const registerAnchor = useCallback((element: HTMLElement) => {
-    anchorsRef.current = [...anchorsRef.current, element];
+  const registerAnchor = useCallback((element: HTMLElement | null) => {
+    // 같은 요소(또는 null)가 여러 번 등록돼도 각각 따로 해제되도록 감싸서 보관
+    const entry: ToastAnchorEntry = { element };
+    anchorsRef.current = [...anchorsRef.current, entry];
     return () => {
-      anchorsRef.current = anchorsRef.current.filter((el) => el !== element);
+      anchorsRef.current = anchorsRef.current.filter((e) => e !== entry);
     };
   }, []);
 

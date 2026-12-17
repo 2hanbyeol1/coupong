@@ -17,9 +17,10 @@ interface ToastContextType {
   deleteToast: (id: string) => void;
   /**
    * 토스트를 이 요소 바로 위에 띄우도록 등록 (useToastAnchor가 사용)
+   * null이면 화면 맨 아래에 띄움 (useToastAtScreenBottom이 사용)
    * 반환한 함수를 부르면 등록 해제
    */
-  registerAnchor: (element: HTMLElement) => () => void;
+  registerAnchor: (element: HTMLElement | null) => () => void;
 }
 
 const ToastContext = createContext<ToastContextType>({
