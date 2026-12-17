@@ -20,6 +20,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   userScalable: false,
+  // iOS에서 env(safe-area-inset-*)가 0이 아닌 실제 값(홈 인디케이터 높이 등)을 갖도록 함
+  viewportFit: "cover",
   // 고른 테마가 기기 설정과 다르면 applyTheme이 content를 바꿈
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
