@@ -25,6 +25,8 @@ export const COUPON_INFO = {
   },
   expire_at: {
     label: "유효 기간",
+    /** 날짜를 고르는 시트의 제목 */
+    sheetTitle: "유효 기간을 선택해주세요",
     name: "expire_at",
     type: "date",
     placeholder: "유효 기간",

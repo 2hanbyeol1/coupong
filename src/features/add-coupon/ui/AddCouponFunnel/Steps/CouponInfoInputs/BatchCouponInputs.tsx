@@ -245,6 +245,7 @@ function BatchCouponInputs({
                 field === "expire_at" ? (
                   <DateInput
                     label={label}
+                    sheetTitle={COUPON_INFO.expire_at.sheetTitle}
                     hideLabel
                     value={sharedValue}
                     onChange={(value) => setSharedValue(field, value)}
@@ -309,6 +310,7 @@ function BatchCouponInputs({
                                 ref={controllerField.ref}
                                 name={controllerField.name}
                                 label={rowLabel}
+                                sheetTitle={COUPON_INFO.expire_at.sheetTitle}
                                 hideLabel
                                 value={controllerField.value ?? ""}
                                 onChange={controllerField.onChange}

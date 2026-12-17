@@ -320,6 +320,7 @@ function EditCouponForm({
               ref={field.ref}
               name={field.name}
               label={COUPON_INFO.expire_at.label}
+              sheetTitle={COUPON_INFO.expire_at.sheetTitle}
               required={COUPON_INFO.expire_at.required}
               value={field.value}
               onChange={field.onChange}
