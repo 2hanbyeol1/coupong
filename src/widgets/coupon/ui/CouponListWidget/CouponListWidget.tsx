@@ -16,6 +16,7 @@ import Iterator from "@/shared/ui/Iterator/Iterator";
 
 import CouponListWidgetSkeleton from "./CouponListWidgetSkeleton";
 import CouponStatusTabs from "./CouponStatusTabs";
+import SwipeableStatusPanel from "./SwipeableStatusPanel";
 import useCouponListStatusParam from "./useCouponListStatusParam";
 
 interface CouponListWidgetProps {
@@ -51,9 +52,11 @@ function CouponListWidget({ keyword, stickyTabs }: CouponListWidgetProps) {
         onChange={handleStatusChange}
         sticky={stickyTabs}
       />
-      <Suspense fallback={<CouponListWidgetSkeleton />}>
-        <SuspensedCouponList filter={{ ...filter, status }} />
-      </Suspense>
+      <SwipeableStatusPanel value={status} onChange={handleStatusChange}>
+        <Suspense fallback={<CouponListWidgetSkeleton />}>
+          <SuspensedCouponList filter={{ ...filter, status }} />
+        </Suspense>
+      </SwipeableStatusPanel>
     </>
   );
 }
