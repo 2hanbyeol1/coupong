@@ -7,7 +7,6 @@ import {
   useState,
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X } from "lucide-react";
 import { v4 as uuidv4 } from "uuid";
 
 import ToastContext, { ToastType } from "@/shared/lib/context/toast";
@@ -45,11 +44,17 @@ function Toast({
       animate={{ y: 0, opacity: 1, scale: 1 }}
       exit={{ y: 8, opacity: 0, scale: 0.96 }}
       transition={{ type: "spring", stiffness: 320, damping: 28 }}
-      className="pointer-events-auto w-full overflow-hidden rounded-xl border border-white/10 bg-black/80 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.35)] backdrop-blur-lg sm:min-w-[320px] dark:border-white/15 dark:bg-[#2a2a2a]/95"
+      className="pointer-events-auto max-w-full overflow-hidden rounded-xl border border-white/10 bg-black/80 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.35)] backdrop-blur-lg dark:border-white/15 dark:bg-[#2a2a2a]/95"
       role="status"
     >
-      <div className="flex items-center justify-center gap-3 py-3 pr-3 pl-5">
-        <span className="flex-1 text-base leading-relaxed break-keep whitespace-pre-wrap text-slate-50">
+      {/* 버튼은 자체 여백이 있어 오른쪽 여백을 줄여 양옆이 비슷해 보이게 함 */}
+      <div
+        className={cn(
+          "flex items-center gap-3 py-3 pl-5",
+          action ? "pr-3" : "pr-5",
+        )}
+      >
+        <span className="text-base leading-relaxed break-keep whitespace-pre-wrap text-slate-50">
           {message}
         </span>
         {action && (
@@ -64,14 +69,6 @@ function Toast({
             {action.label}
           </button>
         )}
-        <button
-          type="button"
-          onClick={() => deleteToast(id)}
-          aria-label="닫기"
-          className="cursor-pointer rounded-full p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
-        >
-          <X className="h-4 w-4" />
-        </button>
       </div>
     </motion.div>
   );
@@ -156,7 +153,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {/* 바텀시트·모달 위에도 보이도록 그보다 위에 그림 */}
       <div
         ref={containerRef}
-        className="pointer-events-none fixed inset-x-4 top-0 z-[70] mx-auto flex max-w-md flex-col gap-2"
+        className="pointer-events-none fixed inset-x-4 top-0 z-[70] mx-auto flex max-w-md flex-col items-center gap-2"
       >
         <AnimatePresence mode="popLayout">
           {toasts.map((toast) => (
