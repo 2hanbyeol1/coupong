@@ -8,6 +8,7 @@ import {
   useDragControls,
 } from "framer-motion";
 
+import useMediaQuery from "@/shared/lib/hook/useMediaQuery";
 import { cn } from "@/shared/lib/util/cn";
 
 interface BottomSheetProps {
@@ -34,9 +35,27 @@ const SHEET_TRANSITION = {
   stiffness: 380,
 } as const;
 
+/** 태블릿(globals.css의 --breakpoint-tablet) 이상에서는 가운데 뜨는 모달로 보여줌 */
+const MODAL_MEDIA_QUERY = "(min-width: 768px)";
+
+const MODAL_MOTION = {
+  initial: { opacity: 0, y: 60 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: 60 },
+  transition: { duration: 0.2, ease: "easeOut" },
+} as const;
+
+const SHEET_MOTION = {
+  initial: { y: "100%" },
+  animate: { y: 0 },
+  exit: { y: "100%" },
+  transition: SHEET_TRANSITION,
+} as const;
+
 /**
  * 화면 아래에서 올라오는 시트
  * - 손잡이를 누르거나, 손잡이·제목 영역을 아래로 끌거나, 바깥을 누르거나, ESC를 누르면 닫힘
+ * - 태블릿·데스크탑처럼 넓은 화면에서는 가운데 뜨는 모달로 보여줌 (손잡이·끌기 없이 바깥·ESC로 닫힘)
  * - 폼이나 transform이 걸린 화면 안에서 써도 화면 전체를 덮도록 body에 렌더링
  *   (폼 밖에 그려지므로 시트 안 버튼이 폼을 제출하지 않음)
  */
@@ -52,6 +71,7 @@ function BottomSheet({
 }: BottomSheetProps) {
   const titleId = useId();
   const dragControls = useDragControls();
+  const isModal = useMediaQuery(MODAL_MEDIA_QUERY);
   const [isMounted, setIsMounted] = useState(false);
   const requestClose = () => {
     if (dismissible) onClose();
@@ -112,37 +132,45 @@ function BottomSheet({
             role="dialog"
             aria-modal="true"
             aria-labelledby={title ? titleId : undefined}
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={SHEET_TRANSITION}
+            {...(isModal ? MODAL_MOTION : SHEET_MOTION)}
             // 내용을 스크롤할 때는 끌리지 않도록 손잡이·제목 영역에서만 끌기 시작
-            drag={dismissible ? "y" : false}
+            drag={dismissible && !isModal ? "y" : false}
             dragControls={dragControls}
             dragListener={false}
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0, bottom: 0.6 }}
             onDragEnd={handleDragEnd}
             className={cn(
-              "bg-elevated fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] w-full flex-col rounded-t-3xl shadow-[0_-8px_32px_rgba(0,0,0,0.12)]",
+              "bg-elevated fixed z-50 flex max-h-[85dvh] flex-col",
+              isModal
+                ? // transform은 애니메이션이 쓰므로 inset-0 + m-auto로 가운데 정렬
+                  "inset-0 m-auto h-fit w-[calc(100vw-4rem)] max-w-md rounded-3xl pt-6 shadow-lg"
+                : "inset-x-0 bottom-0 w-full rounded-t-3xl shadow-[0_-8px_32px_rgba(0,0,0,0.12)]",
               className,
             )}
           >
             {/* 손잡이와 제목 사이 간격은 제목이 아닌 헤더에서 gap으로 잡음 */}
             <div
-              onPointerDown={(event) => dragControls.start(event)}
-              className="relative flex shrink-0 cursor-grab touch-none flex-col gap-5 px-5 active:cursor-grabbing"
+              onPointerDown={
+                isModal ? undefined : (event) => dragControls.start(event)
+              }
+              className={cn(
+                "relative flex shrink-0 flex-col gap-5 px-5",
+                !isModal && "cursor-grab touch-none active:cursor-grabbing",
+              )}
             >
-              {/* 누르면 닫히는 손잡이 (누를 영역은 막대보다 넓게) */}
-              <button
-                type="button"
-                onClick={requestClose}
-                disabled={!dismissible}
-                aria-label="닫기"
-                className="mx-auto flex h-6 w-16 cursor-pointer items-center justify-center"
-              >
-                <span className="bg-ink/15 h-1 w-10 rounded-full" />
-              </button>
+              {/* 누르면 닫히는 손잡이 (누를 영역은 막대보다 넓게), 모달에서는 없음 */}
+              {!isModal && (
+                <button
+                  type="button"
+                  onClick={requestClose}
+                  disabled={!dismissible}
+                  aria-label="닫기"
+                  className="mx-auto flex h-6 w-16 cursor-pointer items-center justify-center"
+                >
+                  <span className="bg-ink/15 h-1 w-10 rounded-full" />
+                </button>
+              )}
               {title &&
                 (typeof title === "string" ? (
                   <h2
