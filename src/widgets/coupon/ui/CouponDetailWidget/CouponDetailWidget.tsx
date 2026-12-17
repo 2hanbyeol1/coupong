@@ -19,7 +19,6 @@ import {
   getCouponDetailOption,
 } from "@/entities/coupon/api/query";
 import { CouponType } from "@/entities/coupon/api/type";
-import { COUPON_USE_UNDO_DURATION } from "@/entities/coupon/constants";
 import { getCouponListStatus } from "@/entities/coupon/lib/status";
 import { AmountCouponUsage } from "@/features/use-coupon/ui/UseAmountCouponButton";
 import { ROUTES } from "@/shared/config/routes";
@@ -167,7 +166,6 @@ function CouponDetail({ initialCoupon, keyword }: CouponDetailProps) {
     // 잘못 눌렀을 때를 위해 잠시 동안 되돌릴 수 있게 함
     addToast({
       message: getMessage(),
-      duration: COUPON_USE_UNDO_DURATION,
       action: {
         label: "되돌리기",
         onClick: () => {

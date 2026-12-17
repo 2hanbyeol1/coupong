@@ -14,6 +14,11 @@ import useToast from "@/shared/lib/hook/useToast";
 import useToastAnchor from "@/shared/lib/hook/useToastAnchor";
 import { cn } from "@/shared/lib/util/cn";
 
+/** 기본 표시 시간(ms) */
+const DEFAULT_DURATION = 3000;
+/** 되돌리기 같은 버튼이 있을 때 표시 시간(ms). 누를 시간을 주려고 더 길게 */
+const ACTION_DURATION = 5000;
+
 /** 등록된 요소(하단 버튼 등)와 토스트 사이 간격(px) */
 const ANCHOR_GAP = 12;
 /** 키보드가 올라왔을 때 키보드와 토스트 사이 간격(px) */
@@ -24,7 +29,12 @@ interface ToastProps {
 }
 
 function Toast({
-  toast: { id, message, duration = 3000, action },
+  toast: {
+    id,
+    message,
+    action,
+    duration = action ? ACTION_DURATION : DEFAULT_DURATION,
+  },
 }: ToastProps) {
   const { deleteToast } = useToast();
 

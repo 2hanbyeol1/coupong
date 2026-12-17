@@ -3,7 +3,8 @@ import { createContext } from "react";
 export interface ToastType {
   id: string;
   message: string;
-  duration?: number; // ms
+  /** 표시 시간(ms). 기본 3000, action이 있으면 5000 */
+  duration?: number;
   /** 메시지 옆 버튼 (예: 되돌리기). 누르면 실행하고 토스트를 닫음 */
   action?: {
     label: string;
