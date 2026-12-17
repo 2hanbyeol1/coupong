@@ -93,16 +93,7 @@ const DateInput = forwardRef<HTMLButtonElement, DateInputProps>(
         </div>
         <div className="text-error mt-1 text-start">{errorMessage}</div>
 
-        <BottomSheet
-          open={isSheetOpen}
-          onClose={closeSheet}
-          // 제목을 달력과 같은 너비(max-w-sm) 안에서 왼쪽 정렬해 달력 왼쪽 끝과 맞춤
-          title={
-            <h2 className="w-full max-w-sm text-start text-lg font-semibold">
-              {sheetTitle}
-            </h2>
-          }
-        >
+        <BottomSheet open={isSheetOpen} onClose={closeSheet} title={sheetTitle}>
           <Calendar value={value} min={min} onSelect={handleSelect} />
         </BottomSheet>
       </div>
