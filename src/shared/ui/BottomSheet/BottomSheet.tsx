@@ -128,9 +128,10 @@ function BottomSheet({
               className,
             )}
           >
+            {/* 손잡이와 제목 사이 간격은 제목이 아닌 헤더에서 gap으로 잡음 */}
             <div
               onPointerDown={(event) => dragControls.start(event)}
-              className="relative shrink-0 cursor-grab touch-none px-5 active:cursor-grabbing"
+              className="relative flex shrink-0 cursor-grab touch-none flex-col gap-5 px-5 active:cursor-grabbing"
             >
               {/* 누르면 닫히는 손잡이 (누를 영역은 막대보다 넓게) */}
               <button
@@ -146,12 +147,12 @@ function BottomSheet({
                 (typeof title === "string" ? (
                   <h2
                     id={titleId}
-                    className="pt-3 pb-1 text-center text-lg font-semibold"
+                    className="pb-1 text-center text-lg font-semibold"
                   >
                     {title}
                   </h2>
                 ) : (
-                  <div id={titleId} className="flex justify-center pt-3 pb-1">
+                  <div id={titleId} className="flex justify-center pb-1">
                     {title}
                   </div>
                 ))}
