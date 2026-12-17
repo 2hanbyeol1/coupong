@@ -21,7 +21,7 @@ function Modal({ modal }: { modal: ModalType }) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/15 backdrop-blur-md dark:bg-black/50"
+      className="bg-backdrop fixed inset-0 z-[60] flex items-center justify-center backdrop-blur-md"
     >
       <motion.div
         role="dialog"

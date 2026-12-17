@@ -124,7 +124,7 @@ function BottomSheet({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 bg-black/40 dark:bg-black/60"
+            className="bg-backdrop fixed inset-0 z-50"
             onClick={requestClose}
           />
           <motion.div
