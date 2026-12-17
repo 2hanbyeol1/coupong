@@ -44,17 +44,17 @@ function Toast({
       animate={{ y: 0, opacity: 1, scale: 1 }}
       exit={{ y: 8, opacity: 0, scale: 0.96 }}
       transition={{ type: "spring", stiffness: 320, damping: 28 }}
-      className="pointer-events-auto max-w-full overflow-hidden rounded-xl border border-white/10 bg-black/80 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.35)] backdrop-blur-lg dark:border-white/15 dark:bg-[#2a2a2a]/95"
+      className="pointer-events-auto max-w-full overflow-hidden rounded-full border border-white/10 bg-black/80 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.35)] backdrop-blur-lg dark:border-white/15 dark:bg-[#2a2a2a]/95"
       role="status"
     >
       {/* 버튼은 자체 여백이 있어 오른쪽 여백을 줄여 양옆이 비슷해 보이게 함 */}
       <div
         className={cn(
-          "flex items-center gap-3 py-3 pl-5",
-          action ? "pr-3" : "pr-5",
+          "flex items-center gap-2 py-2 pl-4",
+          action ? "pr-2" : "pr-4",
         )}
       >
-        <span className="text-base leading-relaxed break-keep whitespace-pre-wrap text-slate-50">
+        <span className="text-sm leading-normal break-keep whitespace-pre-wrap text-slate-50">
           {message}
         </span>
         {action && (
@@ -64,7 +64,7 @@ function Toast({
               action.onClick();
               deleteToast(id);
             }}
-            className="shrink-0 cursor-pointer rounded-md px-2 py-1 text-sm font-semibold text-emerald-300 transition hover:bg-white/10"
+            className="shrink-0 cursor-pointer rounded-full px-2 py-0.5 text-sm font-semibold text-emerald-300 transition hover:bg-white/10"
           >
             {action.label}
           </button>
