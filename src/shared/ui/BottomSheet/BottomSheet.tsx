@@ -175,7 +175,7 @@ function BottomSheet({
                 (typeof title === "string" ? (
                   <h2
                     id={titleId}
-                    className="pb-1 text-center text-lg font-semibold"
+                    className="pb-1 text-center text-xl font-semibold"
                   >
                     {title}
                   </h2>

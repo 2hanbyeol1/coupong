@@ -34,7 +34,7 @@ function Modal({ modal }: { modal: ModalType }) {
         className="bg-elevated flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-7 rounded-xl px-6 py-8 shadow-lg"
       >
         <div className="flex flex-col items-center gap-2 px-1">
-          <div className="text-lg font-semibold">{modal.title}</div>
+          <div className="text-xl font-semibold">{modal.title}</div>
           <div className="text-dark w-full text-center text-base">
             {modal.content}
           </div>

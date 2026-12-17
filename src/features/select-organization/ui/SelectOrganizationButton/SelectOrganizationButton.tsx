@@ -50,7 +50,7 @@ function SelectOrganizationButton() {
               transition={PANEL_TRANSITION}
               className="bg-elevated pointer-events-auto flex w-full flex-col gap-4 rounded-b-2xl px-6 py-8 shadow-2xl"
             >
-              <div className="text-lg font-medium">그룹을 선택해 주세요</div>
+              <div className="text-xl font-semibold">그룹을 선택해 주세요</div>
               <MyOrganizationList
                 className="pb-2"
                 onSelect={handleButtonClick}
