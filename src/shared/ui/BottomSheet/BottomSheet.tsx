@@ -9,6 +9,7 @@ import {
 } from "framer-motion";
 
 import useMediaQuery from "@/shared/lib/hook/useMediaQuery";
+import useDimStatusBar from "@/shared/lib/theme/useDimStatusBar";
 import { cn } from "@/shared/lib/util/cn";
 
 interface BottomSheetProps {
@@ -72,6 +73,7 @@ function BottomSheet({
   const titleId = useId();
   const dragControls = useDragControls();
   const isModal = useMediaQuery(MODAL_MEDIA_QUERY);
+  useDimStatusBar(open);
   const [isMounted, setIsMounted] = useState(false);
   const requestClose = () => {
     if (dismissible) onClose();

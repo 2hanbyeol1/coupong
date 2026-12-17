@@ -34,14 +34,54 @@ export function applyTheme(theme: Theme) {
   const isDark =
     theme === "dark" || (theme === "system" && systemDarkQuery().matches);
   document.documentElement.classList.toggle("dark", isDark);
+  syncThemeColor();
+}
+
+/** 지금 열려 있는 시트·모달 수 */
+let openBackdropCount = 0;
+
+/** 시트·모달 배경(globals.css의 --color-backdrop)의 불투명도 */
+function getBackdropAlpha() {
+  const alpha = parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue(
+      "--backdrop-opacity",
+    ),
+  );
+  return Number.isFinite(alpha) ? alpha : 0;
+}
+
+/** #rrggbb 색에 검정을 덮은 색 (keep: 원래 밝기를 남기는 비율) */
+function darken(hex: string, keep: number) {
+  const channels = [1, 3, 5].map((start) =>
+    Math.round(parseInt(hex.slice(start, start + 2), 16) * keep)
+      .toString(16)
+      .padStart(2, "0"),
+  );
+  return `#${channels.join("")}`;
+}
+
+/**
+ * 상단바 색을 현재 테마에 맞추고, 열린 시트·모달이 있으면 그 배경만큼 어둡게 함
+ * (상단바는 화면 밖이라 배경이 덮지 못하므로 색을 직접 바꿔 덮인 것처럼 보이게 함)
+ */
+function syncThemeColor() {
+  const isDark = document.documentElement.classList.contains("dark");
+  // 배경이 여러 겹 열리면 겹친 만큼 더 어두워짐
+  const keep = (1 - getBackdropAlpha()) ** openBackdropCount;
+  const color = darken(isDark ? THEME_COLOR.dark : THEME_COLOR.light, keep);
   document
     .querySelectorAll('meta[name="theme-color"]')
-    .forEach((meta) =>
-      meta.setAttribute(
-        "content",
-        isDark ? THEME_COLOR.dark : THEME_COLOR.light,
-      ),
-    );
+    .forEach((meta) => meta.setAttribute("content", color));
+}
+
+/** 시트·모달 배경 한 겹만큼 상단바를 어둡게 덮음 (되돌리는 함수 반환) */
+export function dimStatusBar() {
+  openBackdropCount += 1;
+  syncThemeColor();
+  return () => {
+    openBackdropCount -= 1;
+    syncThemeColor();
+  };
 }
 
 /** 기기 설정이 바뀔 때 호출 (해제 함수 반환) */

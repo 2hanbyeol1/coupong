@@ -61,7 +61,7 @@
   }
 }
 
-/* 바텀시트·모달 배경(--color-backdrop)의 불투명도 */
+/* theme.ts가 이 값을 읽어 상단바(PWA 상태 표시줄)도 같은 만큼 어둡게 함 */
 :root {
   --backdrop-opacity: 0.15;
 }

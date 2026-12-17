@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 
 import ModalContext, { ModalType } from "@/shared/lib/context/modal";
 import useModal from "@/shared/lib/hook/useModal";
+import useDimStatusBar from "@/shared/lib/theme/useDimStatusBar";
 
 import { Button } from "../Button";
 import { Checkbox } from "../Checkbox";
@@ -77,6 +78,8 @@ export function ModalProvider({ children }: { children: React.ReactNode }) {
   const [modal, setModal] = useState<ModalType | null>(null);
   // 새 모달을 열 때마다 바뀌어, 체크박스 등 모달 안 상태를 초기화
   const [modalKey, setModalKey] = useState(0);
+  // 닫기 시작할 때 바로 되돌리도록 Modal이 아닌 여기서 모달이 있는지로 판단
+  useDimStatusBar(modal !== null);
 
   const showModal = useCallback((modal: ModalType) => {
     setModal(modal);
